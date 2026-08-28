@@ -1,0 +1,197 @@
+# Ponytail vs Caveman
+
+A hands-on workshop comparing two token-optimization tools for AI coding agents:
+
+- **[Ponytail](https://github.com/dietrichgebert/ponytail)** — teaches the agent to *write less code*.
+- **[Caveman](https://github.com/juliusbrussee/caveman)** — teaches the agent to *spend fewer tokens saying and reading things*.
+
+They sound similar ("save tokens") but optimize **opposite ends of the pipe**.
+This repo explains the philosophy of each, when to reach for which, how to turn
+them on with a session-start hook, how to turn them **fully off so they cost
+zero tokens**, and it ships a runnable benchmark over a small **shop** codebase
+so you can show real numbers on stage.
+
+> Built as a companion to [`graphify-token-demo`](https://github.com/ma-sharifi/graphify-token-demo)
+> and reuses the same "shop" fixture idea so the three tools can be compared like-for-like.
+
+---
+
+## TL;DR — which one when?
+
+| If you want to… | Use | Because |
+|---|---|---|
+| Stop the agent gold-plating simple features | **Ponytail** | It refuses to write code that doesn't need to exist |
+| Cut the cost of the agent *reading* big files, logs, diffs, search output | **Caveman** (proxy) | It compresses the input payload before the API call |
+| Shorter, terser agent replies | **Caveman** (skill) | "why use many token when few token do trick" |
+| Keep a large legacy codebase, just make edits cheap & lean | **Both** | Caveman shrinks what it reads; Ponytail shrinks what it adds |
+| A greenfield feature sprint | **Ponytail first** | The biggest waste is code written that was never needed |
+| Nothing — you're on a tiny, already-terse task | **Neither** | Both add a little overhead; see "honest numbers" below |
+
+---
+
+## The two philosophies
+
+### 🎀 Ponytail — "The best code is the code you never wrote."
+
+Ponytail is a **plugin / ruleset**. Before the agent writes anything, it walks a
+**decision ladder**:
+
+1. Does this need to exist at all? *(skip the feature)*
+2. Is it already in this codebase? *(reuse)*
+3. Is it in the standard library? *(don't reinvent)*
+4. Is it a native platform feature?
+5. Is it an already-installed dependency?
+6. Can it be one line?
+7. *Only then* — write minimal working code.
+
+It optimizes the **output** side: fewer lines, fewer abstractions, fewer files.
+Crucially it is "lazy about solutions, never negligent about reading" — the
+agent still analyses the code thoroughly; it just declines to *add* what isn't
+needed. Safety/validation code is left untouched.
+
+### 🪨 Caveman — "why use many token when few token do trick."
+
+Caveman is a **compression system** with two independent products:
+
+- **Caveman Proxy** — sits between the agent and the provider and compresses the
+  **input** the agent reads: JSON (70–90% off), logs (85–95%), code
+  (40–70%, keep imports + signatures, elide bodies), diffs, search results.
+  Benchmarked at **33.2% fewer provider-reported input tokens**, byte-exact
+  recoverable.
+- **Caveman Skill** — makes the agent's **output** terse (`lite`/`full`/`ultra`,
+  plus classical-Chinese "wenyan" variants). ~65% average output reduction on
+  representative tasks.
+
+It optimizes **both ends of the wire**, but its headline trick is squeezing the
+**input** — the part Ponytail doesn't touch.
+
+---
+
+## Side-by-side
+
+| | 🎀 Ponytail | 🪨 Caveman |
+|---|---|---|
+| **One-liner** | Write less code | Use fewer tokens |
+| **Optimizes** | Output (LOC, abstractions) | Input (proxy) **and** output (skill) |
+| **Mechanism** | Decision-ladder ruleset injected each turn | Local compression proxy + terse-output skill |
+| **Touches your provider traffic?** | No — just steers generation | Proxy routes provider traffic through a local engine |
+| **Reversible / lossless?** | N/A (it's guidance) | Proxy offers byte-exact recovery |
+| **Form factor** | Claude Code plugin + `/ponytail` commands | CLI + MCP tools + `/caveman` skill |
+| **Headline number** | −54% LOC, −22% tokens (agentic, 12 tasks) | −33.2% input tokens (proxy); −65% output (skill) |
+| **Modes** | `lite` / `full` / `ultra` / `off` | `lite` / `full` / `ultra` / `wenyan-*` / `off` |
+| **Best at** | Stopping over-engineering | Cheap reads of big context |
+| **Risk if misused** | — | Skill adds ~1–1.5k input tokens/turn; can go net-negative |
+| **License** | MIT (plugin) | MIT (skill/CLI) + BSL-1.1 (engine/proxy) |
+
+**They compose.** Caveman shrinks the codebase the agent *reads in*; Ponytail
+shrinks the code the agent *writes out*. On a maintenance task over a large repo,
+running both is the strongest combination.
+
+---
+
+## Install & use (Claude Code)
+
+### Ponytail
+```bash
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+```
+Commands:
+```
+/ponytail [lite|full|ultra|off]   # intensity
+/ponytail-review                  # flag over-engineering in the current diff
+/ponytail-audit                   # scan the whole repo for complexity
+/ponytail-debt                    # ledger of deferred shortcuts
+/ponytail-gain                    # show the LOC/token savings
+```
+Default mode via `PONYTAIL_DEFAULT_MODE=lite|full|ultra|off` or
+`~/.config/ponytail/config.json`.
+
+### Caveman
+```bash
+npm install -g @caveman-ai/cli && caveman setup --install
+caveman claude            # wrap Claude Code through the proxy
+# skill only:
+npx skills add JuliusBrussee/caveman
+```
+Commands:
+```
+/caveman [lite|full|ultra|off]    # output terseness
+caveman shrink -- pnpm test       # compress a noisy command's output
+caveman stats                     # session token report
+```
+
+See **[HOOKS.md](HOOKS.md)** for turning them on automatically at session start
+and off to zero cost.
+
+---
+
+## The benchmark (real numbers for your slides)
+
+A runnable harness over the **[`shop/`](shop/)** fixture — a small, realistic
+plain-Java shop domain (model, inventory, pricing, payment, order, notification).
+
+```bash
+python3 benchmarks/run_benchmark.py     # writes benchmarks/results/*
+bash   benchmarks/verify_equivalence.sh # proves the ponytail rewrite is behaviour-identical
+```
+
+It measures each tool on the thing it actually optimizes:
+
+- **Caveman** → dump the whole shop codebase vs. Caveman-style compression
+  (keep imports + signatures, elide bodies): **input-token** reduction.
+- **Ponytail** → one feature (shipping cost) written the over-engineered way vs.
+  the minimal way: **LOC** and **output-token** reduction.
+
+Latest run (see [`benchmarks/results/results.md`](benchmarks/results/results.md)
+for the live table and charts):
+
+| Tool | Metric | Before | After | Reduction |
+|---|---|--:|--:|--:|
+| 🪨 Caveman | input tokens (whole codebase) | 6,914 | 3,673 | **~47%** |
+| 🎀 Ponytail | lines of code (one feature) | 151 | 24 | **~84%** |
+| 🎀 Ponytail | output tokens (one feature) | 2,046 | 417 | **~80%** |
+
+> **Token backend.** The harness uses OpenAI's real `o200k_base` BPE via
+> `tiktoken` when its vocab is available locally, and a deterministic estimator
+> otherwise. Because the *same* counter measures both sides, the **reduction %
+> is honest either way**; only absolute counts shift a little. The numbers above
+> were produced with the estimator in a sandbox — run it locally with `tiktoken`
+> installed for exact counts.
+
+### Honest numbers (say this out loud in the workshop)
+
+- Ponytail's ~80–84% here is a **single, isolated feature**. Across a *whole
+  agentic session* (12 real tickets) the maintainers measure **~54% LOC / ~22%
+  tokens** — the cut is near zero on code that was already minimal.
+- Caveman's skill **adds ~1–1.5k input tokens per turn**. On short, already-terse
+  tasks whole-session savings can go **net-negative**. Its real wins are the
+  **proxy's input compression**, plus readability and speed.
+
+---
+
+## Repo layout
+
+```
+Ponytail-vs-Caveman/
+├── README.md              ← you are here
+├── WORKSHOP.md            ← 45-min run-of-show / talk track
+├── HOOKS.md               ← activate at session start · deactivate to zero tokens
+├── BENCHMARKS.md          ← methodology & how to reproduce
+├── CLAUDE.md              ← notes for agents working in this repo
+├── shop/                  ← the shop fixture (plain Java, compiles & runs)
+├── benchmarks/
+│   ├── run_benchmark.py   ← the token benchmark
+│   ├── token_counter.py   ← tiktoken w/ deterministic fallback
+│   ├── verify_equivalence.sh
+│   ├── scenarios/ponytail/{over_engineered,minimal}/ShippingCalculator.java
+│   └── results/           ← generated results.json / results.md
+├── web/                   ← static side-by-side comparison UI (open index.html)
+├── .claude/settings.json  ← example SessionStart hook
+└── scripts/{enable,disable}-hooks.sh
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). Ponytail and Caveman are third-party projects with
+their own licenses (linked above); this repo only teaches and benchmarks them.

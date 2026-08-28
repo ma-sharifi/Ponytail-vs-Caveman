@@ -1,0 +1,12 @@
+# Java build output
+shop/out/
+shop/sources.txt
+**/*.class
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS
+.DS_Store

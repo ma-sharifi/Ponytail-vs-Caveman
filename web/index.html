@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ponytail vs Caveman</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>🎀 Ponytail <span class="vs">vs</span> Caveman 🪨</h1>
+    <p class="tagline">Two token-optimization tools. Opposite ends of the same pipe.</p>
+    <div class="pipe">
+      <span class="pipe-node">codebase · logs · diffs</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node ctx">CONTEXT</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">model</span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-node">code written</span>
+    </div>
+    <div class="pipe-labels">
+      <span class="lbl caveman">Caveman proxy shrinks what's read in</span>
+      <span class="lbl ponytail">Ponytail shrinks what's written out</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <article class="card ponytail">
+        <h2>🎀 Ponytail</h2>
+        <p class="motto">"The best code is the code you never wrote."</p>
+        <p>A ruleset that walks a decision ladder before writing anything —
+           reuse, stdlib, native, one line, or don't build it at all.
+           Optimizes the <strong>output</strong> side: fewer lines, fewer
+           abstractions.</p>
+        <ul>
+          <li><strong>Optimizes:</strong> code you write (LOC)</li>
+          <li><strong>Form:</strong> Claude Code plugin + <code>/ponytail</code></li>
+          <li><strong>Reach for it when:</strong> over-engineering risk (greenfield)</li>
+        </ul>
+      </article>
+
+      <article class="card caveman">
+        <h2>🪨 Caveman</h2>
+        <p class="motto">"why use many token when few token do trick."</p>
+        <p>A compression system. The <strong>proxy</strong> squeezes what the
+           agent <strong>reads</strong> (code, logs, diffs) outside the context
+           window; the <strong>skill</strong> makes what it <strong>says</strong>
+           terse.</p>
+        <ul>
+          <li><strong>Optimizes:</strong> input (proxy) + output (skill)</li>
+          <li><strong>Form:</strong> CLI + MCP + <code>/caveman</code></li>
+          <li><strong>Reach for it when:</strong> big context / expensive reads</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="benchmark">
+      <h2>The benchmark <span id="backend" class="backend"></span></h2>
+      <p class="sub">Each tool measured on the axis it actually optimizes, over the
+         <code>shop/</code> fixture. Reduction % is stable across token backends.</p>
+
+      <div class="results">
+        <div class="result caveman">
+          <h3>🪨 Caveman — input tokens for the whole codebase</h3>
+          <div class="bars" id="caveman-bars"></div>
+          <p class="headline" id="caveman-headline"></p>
+          <p class="note">Full dump vs. keep-imports-&-signatures, elide bodies.</p>
+        </div>
+
+        <div class="result ponytail">
+          <h3>🎀 Ponytail — one feature, over-engineered vs minimal</h3>
+          <div class="bars" id="ponytail-bars"></div>
+          <p class="headline" id="ponytail-headline"></p>
+          <p class="note" id="ponytail-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="honesty">
+      <h2>Honest numbers</h2>
+      <ul>
+        <li>Ponytail's ~80% here is <strong>one isolated feature</strong>. A whole
+            agentic session (12 tickets) is ~<strong>54% LOC / 22% tokens</strong>
+            — near zero on already-minimal code.</li>
+        <li>The Caveman <strong>skill</strong> adds ~1–1.5k input tokens/turn and
+            can go <strong>net-negative</strong> on tiny tasks. Its durable win is
+            the <strong>proxy</strong> (~33% input, byte-exact recoverable).</li>
+      </ul>
+    </section>
+
+    <section class="decide">
+      <h2>Which one when?</h2>
+      <table>
+        <tr><th>You want to…</th><th>Use</th></tr>
+        <tr><td>Stop the agent gold-plating simple features</td><td class="p">🎀 Ponytail</td></tr>
+        <tr><td>Cheaply read big files / logs / diffs / search output</td><td class="c">🪨 Caveman proxy</td></tr>
+        <tr><td>Shorter, terser agent replies</td><td class="c">🪨 Caveman skill</td></tr>
+        <tr><td>Lean edits over a large legacy repo</td><td class="b">Both</td></tr>
+        <tr><td>A five-line fix on a terse file</td><td class="n">Neither</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>Workshop repo · run <code>python3 benchmarks/run_benchmark.py</code> to refresh ·
+       see <code>README.md</code>, <code>HOOKS.md</code>, <code>WORKSHOP.md</code>.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

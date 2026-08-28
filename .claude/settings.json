@@ -1,0 +1,16 @@
+{
+  "$comment": "Example SessionStart hook for the Ponytail vs Caveman workshop. It runs scripts/enable-hooks.sh before the first prompt to set each tool's default mode. Swap to disable-hooks.sh for a guaranteed zero-overhead session. See HOOKS.md.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/enable-hooks.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
