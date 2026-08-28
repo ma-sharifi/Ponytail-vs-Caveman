@@ -4,16 +4,34 @@
     "files": 18,
     "full_dump_tokens": 6914,
     "compressed_tokens": 3673,
-    "token_reduction_pct": 46.9,
-    "full_dump_loc": 495
+    "token_reduction_pct": 46.9
   },
-  "ponytail": {
+  "feature": {
     "feature": "shipping cost calculator (weight + zone + loyalty)",
-    "over_engineered_loc": 151,
-    "minimal_loc": 24,
-    "loc_reduction_pct": 84.1,
-    "over_engineered_tokens": 2046,
-    "minimal_tokens": 417,
-    "token_reduction_pct": 79.6
+    "variants": {
+      "over_engineered": {
+        "loc": 151,
+        "tokens": 2046
+      },
+      "ponytail": {
+        "loc": 24,
+        "tokens": 417,
+        "loc_reduction_pct": 84.1,
+        "token_reduction_pct": 79.6
+      },
+      "karpathy": {
+        "loc": 24,
+        "tokens": 678,
+        "loc_reduction_pct": 84.1,
+        "token_reduction_pct": 66.9
+      }
+    }
+  },
+  "footprint": {
+    "karpathy_skill_tokens_measured": 850,
+    "documented": {
+      "caveman_skill_per_turn": "~1000-1500 (maintainer-reported)",
+      "ponytail_ruleset_per_turn": "injected each turn (see project)"
+    }
   }
 }

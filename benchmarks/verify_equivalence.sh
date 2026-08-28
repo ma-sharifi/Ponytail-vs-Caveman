@@ -10,6 +10,7 @@ trap 'rm -rf "$OUT"' EXIT
 javac -d "$OUT" \
   scenarios/ponytail/over_engineered/ShippingCalculator.java \
   scenarios/ponytail/minimal/ShippingCalculator.java \
+  scenarios/ponytail/karpathy/ShippingCalculator.java \
   scenarios/ponytail/Equivalence.java
 
 java -cp "$OUT" scenario.Equivalence

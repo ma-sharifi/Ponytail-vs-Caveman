@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ponytail vs Caveman</title>
+  <title>Ponytail vs Caveman vs Karpathy</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="hero">
-    <h1>🎀 Ponytail <span class="vs">vs</span> Caveman 🪨</h1>
-    <p class="tagline">Two token-optimization tools. Opposite ends of the same pipe.</p>
+    <h1>🎀 Ponytail <span class="vs">vs</span> Caveman 🪨 <span class="vs">vs</span> Karpathy 🧠</h1>
+    <p class="tagline">Three ways to make an AI agent leaner. They act at different stages of the same pipe.</p>
     <div class="pipe">
       <span class="pipe-node">codebase · logs · diffs</span>
       <span class="pipe-arrow">→</span>
@@ -22,22 +22,21 @@
     <div class="pipe-labels">
       <span class="lbl caveman">Caveman proxy shrinks what's read in</span>
       <span class="lbl ponytail">Ponytail shrinks what's written out</span>
+      <span class="lbl karpathy">Karpathy shapes how it's written</span>
     </div>
   </header>
 
   <main>
-    <section class="cards">
+    <section class="cards three">
       <article class="card ponytail">
         <h2>🎀 Ponytail</h2>
         <p class="motto">"The best code is the code you never wrote."</p>
         <p>A ruleset that walks a decision ladder before writing anything —
-           reuse, stdlib, native, one line, or don't build it at all.
-           Optimizes the <strong>output</strong> side: fewer lines, fewer
-           abstractions.</p>
+           reuse, stdlib, native, one line, or don't build it at all.</p>
         <ul>
           <li><strong>Optimizes:</strong> code you write (LOC)</li>
-          <li><strong>Form:</strong> Claude Code plugin + <code>/ponytail</code></li>
-          <li><strong>Reach for it when:</strong> over-engineering risk (greenfield)</li>
+          <li><strong>Form:</strong> plugin + <code>/ponytail</code></li>
+          <li><strong>When:</strong> over-engineering risk (greenfield)</li>
         </ul>
       </article>
 
@@ -45,20 +44,31 @@
         <h2>🪨 Caveman</h2>
         <p class="motto">"why use many token when few token do trick."</p>
         <p>A compression system. The <strong>proxy</strong> squeezes what the
-           agent <strong>reads</strong> (code, logs, diffs) outside the context
-           window; the <strong>skill</strong> makes what it <strong>says</strong>
-           terse.</p>
+           agent reads outside the context window; the <strong>skill</strong>
+           makes what it says terse.</p>
         <ul>
           <li><strong>Optimizes:</strong> input (proxy) + output (skill)</li>
           <li><strong>Form:</strong> CLI + MCP + <code>/caveman</code></li>
-          <li><strong>Reach for it when:</strong> big context / expensive reads</li>
+          <li><strong>When:</strong> big context / expensive reads</li>
+        </ul>
+      </article>
+
+      <article class="card karpathy">
+        <h2>🧠 Karpathy Guidelines</h2>
+        <p class="motto">"Minimum code that solves the problem. Nothing speculative."</p>
+        <p>Four behavioral rules: think before coding &amp; state assumptions,
+           simplicity first, surgical changes, verify against success criteria.</p>
+        <ul>
+          <li><strong>Optimizes:</strong> the code you write — for correctness &amp; restraint</li>
+          <li><strong>Form:</strong> a loaded skill (guidelines)</li>
+          <li><strong>When:</strong> non-trivial work where a wrong assumption is costly</li>
         </ul>
       </article>
     </section>
 
     <section class="benchmark">
       <h2>The benchmark <span id="backend" class="backend"></span></h2>
-      <p class="sub">Each tool measured on the axis it actually optimizes, over the
+      <p class="sub">Each optimizer measured on the axis it acts on, over the
          <code>shop/</code> fixture. Reduction % is stable across token backends.</p>
 
       <div class="results">
@@ -66,14 +76,28 @@
           <h3>🪨 Caveman — input tokens for the whole codebase</h3>
           <div class="bars" id="caveman-bars"></div>
           <p class="headline" id="caveman-headline"></p>
-          <p class="note">Full dump vs. keep-imports-&-signatures, elide bodies.</p>
+          <p class="note">Full dump vs. keep-imports-&amp;-signatures, elide bodies.</p>
         </div>
 
-        <div class="result ponytail">
-          <h3>🎀 Ponytail — one feature, over-engineered vs minimal</h3>
-          <div class="bars" id="ponytail-bars"></div>
-          <p class="headline" id="ponytail-headline"></p>
-          <p class="note" id="ponytail-note"></p>
+        <div class="result feature">
+          <h3>🎀🧠 One feature — lines of code</h3>
+          <div class="bars" id="loc-bars"></div>
+          <p class="headline" id="loc-headline"></p>
+          <p class="note" id="feature-note"></p>
+        </div>
+
+        <div class="result feature">
+          <h3>🎀🧠 One feature — output tokens</h3>
+          <div class="bars" id="tok-bars"></div>
+          <p class="headline" id="tok-headline"></p>
+          <p class="note">Same code, but Karpathy spends tokens documenting
+             assumptions &amp; verification (its rules 1 &amp; 4).</p>
+        </div>
+
+        <div class="result footprint">
+          <h3>💸 Footprint — cost per turn just to be loaded</h3>
+          <div class="bars" id="footprint-bars"></div>
+          <p class="note" id="footprint-note"></p>
         </div>
       </div>
     </section>
@@ -81,9 +105,11 @@
     <section class="honesty">
       <h2>Honest numbers</h2>
       <ul>
-        <li>Ponytail's ~80% here is <strong>one isolated feature</strong>. A whole
-            agentic session (12 tickets) is ~<strong>54% LOC / 22% tokens</strong>
-            — near zero on already-minimal code.</li>
+        <li><strong>Ponytail ≈ Karpathy on code.</strong> Both bottom out at the
+            same minimal implementation. Karpathy trades a few extra output
+            tokens for explicit assumptions + verification — "caution over speed."</li>
+        <li>Ponytail's ~80% here is <strong>one isolated feature</strong>; a whole
+            agentic session (12 tickets) is ~<strong>54% LOC / 22% tokens</strong>.</li>
         <li>The Caveman <strong>skill</strong> adds ~1–1.5k input tokens/turn and
             can go <strong>net-negative</strong> on tiny tasks. Its durable win is
             the <strong>proxy</strong> (~33% input, byte-exact recoverable).</li>
@@ -93,12 +119,14 @@
     <section class="decide">
       <h2>Which one when?</h2>
       <table>
-        <tr><th>You want to…</th><th>Use</th></tr>
+        <tr><th>You want to…</th><th>Reach for</th></tr>
         <tr><td>Stop the agent gold-plating simple features</td><td class="p">🎀 Ponytail</td></tr>
         <tr><td>Cheaply read big files / logs / diffs / search output</td><td class="c">🪨 Caveman proxy</td></tr>
         <tr><td>Shorter, terser agent replies</td><td class="c">🪨 Caveman skill</td></tr>
-        <tr><td>Lean edits over a large legacy repo</td><td class="b">Both</td></tr>
-        <tr><td>A five-line fix on a terse file</td><td class="n">Neither</td></tr>
+        <tr><td>Non-trivial change where a wrong assumption is expensive</td><td class="k">🧠 Karpathy</td></tr>
+        <tr><td>Surgical edits that don't touch unrelated code</td><td class="k">🧠 Karpathy</td></tr>
+        <tr><td>Lean edits over a large legacy repo</td><td class="b">All three compose</td></tr>
+        <tr><td>A five-line fix on a terse file</td><td class="n">None — overhead wins</td></tr>
       </table>
     </section>
   </main>

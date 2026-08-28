@@ -21,4 +21,10 @@ export CAVEMAN_DEFAULT_MODE="${CAVEMAN_DEFAULT_MODE:-off}"
 #   caveman claude
 # There is nothing to export here for the proxy.
 
-echo "[enable-hooks] ponytail=$PONYTAIL_DEFAULT_MODE caveman-skill=$CAVEMAN_DEFAULT_MODE (proxy: wrap with 'caveman claude')"
+# --- Karpathy Guidelines: a loaded skill, no mode knob -----------------------
+# It costs ~850 input tokens/turn (measured) just by being in context. There is
+# no CLI flag; this is a visible reminder to load it only when you want it.
+# Set to 1 for sessions where stated assumptions + verification are worth it.
+export KARPATHY_ENABLED="${KARPATHY_ENABLED:-0}"
+
+echo "[enable-hooks] ponytail=$PONYTAIL_DEFAULT_MODE caveman-skill=$CAVEMAN_DEFAULT_MODE karpathy=$KARPATHY_ENABLED (proxy: wrap with 'caveman claude')"

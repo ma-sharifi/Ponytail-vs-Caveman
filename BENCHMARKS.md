@@ -5,14 +5,18 @@ each tool on the axis it actually optimizes, with the overhead included.
 
 ## What is measured
 
-| Tool | Axis | Method |
+| Optimizer | Axis | Method |
 |---|---|---|
 | 🪨 Caveman | **Input** tokens | Concatenate every `shop/**/*.java` file ("full dump"), then compress each file to imports + signatures with method bodies elided, and count tokens on both. |
-| 🎀 Ponytail | **Output** tokens + **LOC** | Implement one feature (shipping cost) two ways — over-engineered vs minimal — and count non-blank/non-comment lines and tokens on each. |
+| 🎀 Ponytail | **Output** tokens + **LOC** | Implement one feature (shipping cost) over-engineered vs minimal; count non-blank/non-comment lines and tokens. |
+| 🧠 Karpathy | **Output** tokens + **LOC** | The same feature written to the Karpathy Guidelines (minimal code + explicit assumptions/verification); count LOC and tokens. |
+| all guideline skills | **Footprint** | Tokens each guideline text costs per turn just by being in context (Karpathy's `SKILL.md` is vendored and measured; the others are cited). |
 
 Why split this way: Caveman's headline value is compressing the payload the agent
-**reads**; Ponytail's is reducing the code the agent **writes**. Measuring both on
-"tokens" alone would hide what each is for.
+**reads**; Ponytail's and Karpathy's is shaping the code the agent **writes**.
+Measuring everything on one "tokens" number would hide what each is for. Comparing
+Ponytail and Karpathy on the *same* feature is what exposes their real difference:
+identical code, different amount of explicit assumption/verification prose.
 
 ## The corpus
 
@@ -61,36 +65,61 @@ print(compress_java(p.read_text()))
 PY
 ```
 
-## The Ponytail scenario
+## The Ponytail / Karpathy scenario
 
 `benchmarks/scenarios/ponytail/`:
 - `over_engineered/ShippingCalculator.java` — strategy pattern + factory + builder
-  + result wrapper + rules metadata, for a 3-line calculation.
-- `minimal/ShippingCalculator.java` — same behaviour, rates on the enum, one
-  method.
+  + result wrapper + rules metadata, for a 3-line calculation (the baseline).
+- `minimal/ShippingCalculator.java` — Ponytail: same behaviour, rates on the enum,
+  one method.
+- `karpathy/ShippingCalculator.java` — Karpathy: the *same* minimal code, but with
+  its assumptions stated and its success criteria named in the source (rules 1 &
+  4), and scope discipline noted (rule 3).
 
-`verify_equivalence.sh` compiles both plus `Equivalence.java` and asserts
+`verify_equivalence.sh` compiles all three plus `Equivalence.java` and asserts
 **identical output across 36 input combinations** (6 weights × 3 zones × 2
-loyalty flags). This is the "100% safety maintained" claim, checked — Ponytail
-cuts the code, not the behaviour.
+loyalty flags). This is the "100% safety maintained" claim, checked — these tools
+cut the code, not the behaviour.
+
+Because `code_lines()` strips comments but the token count includes them, the
+Karpathy variant lands at the **same LOC** as Ponytail but a **higher token
+count** — a faithful, measurable picture of "same code, more explicit intent."
+
+## The footprint measurement
+
+`run_footprint()` counts the tokens in the vendored
+`benchmarks/reference/karpathy-guidelines.SKILL.md` — the per-turn cost of having
+that guideline loaded. Only that skill's text is vendored, so only it is measured;
+the Caveman-skill and Ponytail-ruleset figures in the table are the maintainers'
+documented numbers, labelled as such.
 
 ## Reproduce
 
 ```bash
 python3 benchmarks/run_benchmark.py       # → benchmarks/results/results.{json,md} + SVGs
-bash   benchmarks/verify_equivalence.sh   # → "OK: 36 input combinations, identical results."
+bash   benchmarks/verify_equivalence.sh   # → "OK: 36 input combinations, identical results across all 3 implementations."
 ```
 
 ## Latest sandbox run (estimator backend)
 
-| Tool | Metric | Before | After | Reduction |
+| Optimizer | Metric | Before | After | Reduction |
 |---|---|--:|--:|--:|
 | 🪨 Caveman | input tokens, whole codebase | 6,914 | 3,673 | ~47% |
 | 🎀 Ponytail | lines of code, one feature | 151 | 24 | ~84% |
 | 🎀 Ponytail | output tokens, one feature | 2,046 | 417 | ~80% |
+| 🧠 Karpathy | lines of code, same feature | 151 | 24 | ~84% |
+| 🧠 Karpathy | output tokens, same feature | 2,046 | 678 | ~67% |
+| 🧠 Karpathy | skill footprint (measured) | — | 850 | tokens/turn |
+
+Charts generated: `caveman-compression.svg`, `feature-loc.svg`,
+`feature-tokens.svg`.
 
 ## Reading the numbers honestly
 
+- **Ponytail ≈ Karpathy on code.** Both land on the same 24-line implementation.
+  Karpathy's smaller token reduction (~67% vs ~80%) is **not** a weakness — it is
+  the ~260 tokens it deliberately spends on stated assumptions + verification
+  (rules 1 & 4). Same code, different amount of explicit intent.
 - **Ponytail single-feature ≠ whole session.** ~80–84% here is one isolated,
   over-engineering-prone feature. The maintainers' *agentic* benchmark over 12
   real tickets lands at **~54% LOC / ~22% tokens** — near-zero on already-minimal
@@ -99,3 +128,6 @@ bash   benchmarks/verify_equivalence.sh   # → "OK: 36 input combinations, iden
   turn; on short, terse tasks whole-session savings can go **net-negative**. The
   durable win is the **proxy's ~33% input reduction** (byte-exact recoverable) —
   which is exactly the axis this benchmark's Caveman column measures.
+- **Guidelines aren't free.** Any skill in context is paid for every turn — the
+  vendored Karpathy skill measures ~850 tokens/turn here. Worth it on non-trivial
+  work; skip it on trivial tasks.
